@@ -1,0 +1,5 @@
+Champion Name: Kindred
+
+AD: Kraken Slayer > Deathblade
+AS: Guinsoo's Rageblade
+AMP/Util: Giant Slayer = Last Whisper = Red Buff
