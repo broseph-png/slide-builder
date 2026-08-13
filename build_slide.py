@@ -84,11 +84,11 @@ _CHAMPION_IDS = {
     "lulu": "lulu", "maokai": "maokai", "miss fortune": "missfortune",
     "ornn": "ornn", "rhaast": "rhaast", "samira": "samira",
     "urgot": "urgot", "viktor": "viktor",
-    "aurelion sol": "aurelionsol", "corki": "corki", "karma": "karma",
+    "aurelion sol": "aurelionsol", "asol": "aurelionsol", "corki": "corki", "karma": "karma",
     "kindred": "kindred", "leblanc": "leblanc", "master yi": "masteryi",
     "nami": "nami", "nunu": "nunu", "rammus": "rammus",
     "riven": "riven", "tahm kench": "tahmkench",
-    "the mighty mech": "galio", "xayah": "xayah",
+    "the mighty mech": "galio", "mighty mech": "galio", "xayah": "xayah",
     "bard": "bard", "blitzcrank": "blitzcrank", "fiora": "fiora",
     "graves": "graves", "jhin": "jhin", "morgana": "morgana",
     "shen": "shen", "sona": "sona", "vex": "vex", "zed": "zed",
@@ -104,23 +104,82 @@ def get_champion_image_url(name: str) -> str:
 # Item image URL  (mirrors getItemImageUrl from items.ts)
 # ---------------------------------------------------------------------------
 _ITEM_REMAP = {
-    "edgeofnight":    "guardianangel",
-    "protectorsvow":  "frozenheart",
-    "handofjustice":  "unstableconcoction",
-    "sunfirecape":    "redbuff",
-    "strikersflail":  "powergauntlet",
-    "spiritvisage":   "redemption",
-    "redbuff":        "rapidfirecannon",
-    "nashorstooth":   "leviathan",
-    "evenshroud":     "spectralgauntlet",
-    "voidstaff":      "statikkshiv",
-    "krakenslayer":   "runaanshurricane",
+    "edgeofnight":      "guardianangel",
+    "protectorsvow":    "frozenheart",
+    "handofjustice":    "unstableconcoction",
+    "sunfirecape":      "redbuff",
+    "strikersflail":    "powergauntlet",
+    "spiritvisage":     "redemption",
+    "redbuff":          "rapidfirecannon",
+    "nashorstooth":     "leviathan",
+    "evenshroud":       "spectralgauntlet",
+    "voidstaff":        "statikkshiv",
+    "krakenslayer":     "runaanshurricane",
+    # Set 17 items & emblems
+    "steadfastheart":       "nightharvester",
+    "darkstaremblem":       "tft17_item_darkstaremblemitem",
+    "animaemblem":          "tft17_item_animasquademblemitem",
+    "brawleremblem":        "tft17_emblem_brawler",
+}
+
+_ALIASES = {
+    # Attack / crit
+    "ie":           "infinityedge",
+    "db":           "deathblade",
+    "guinsoo":      "guinsoosrageblade",
+    "rageblade":    "guinsoosrageblade",
+    "kraken":       "krakenslayer",
+    # AP
+    "rabadon":      "rabadonsdeathcap",
+    "rabadons":     "rabadonsdeathcap",
+    "deathcap":     "rabadonsdeathcap",
+    "jg":           "jeweledgauntlet",
+    "jeweled":      "jeweledgauntlet",
+    "arcangel":     "archangelsstaff",
+    "archangel":    "archangelsstaff",
+    # Mana
+    "shojin":       "spearofshojin",
+    "nashor":       "nashorstooth",
+    "blue":         "bluebuff",
+    # Utility / amp
+    "gs":           "giantslayer",
+    "eon":          "edgeofnight",
+    "gunblade":     "hextechgunblade",
+    "morello":      "morellonomicon",
+    "striker":      "strikersflail",
+    "lw":           "lastwhisper",
+    "qss":          "quicksilver",
+    # Defense
+    "titans":       "titansresolve",
+    "sterak":       "steraksgage",
+    "steraks":      "steraksgage",
+    "gargoyle":     "gargoylestoneplate",
+    "warmogs":      "warmogsarmor",
+    "vow":          "protectorsvow",
+    "bramble":      "bramblevest",
+    "dclaw":        "dragonsclaw",
+    "adaptive":     "adaptivehelm",
+    "steadfast":    "steadfastheart",
+    "sunfire":      "sunfirecape",
+    "spirit":           "spiritvisage",
+    # Emblems
+    "anima":            "animaemblem",
+    "animaemblem":      "animaemblem",
+    "brawleremblem":    "brawleremblem",
 }
 
 def get_item_image_url(name: str) -> str:
     key = re.sub(r"[^a-z0-9]", "", name.lower())
+    # Expand shorthands first, then apply CDN remaps
+    key = _ALIASES.get(key, key)
     key = _ITEM_REMAP.get(key, key)
-    base = f"https://cdn.metatft.com/file/metatft/items/tft_item_{key}.png"
+
+    # Keys that already include their full CDN filename prefix
+    if key.startswith(("tft17_", "tft14_", "tft18_", "tft15_", "tft16_")):
+        filename = key
+    else:
+        filename = f"tft_item_{key}"
+    base = f"https://cdn.metatft.com/file/metatft/items/{filename}.png"
     return f"https://cdn.metatft.com/cdn-cgi/image/width=200,height=200,format=auto/{base}"
 
 # ---------------------------------------------------------------------------
@@ -141,14 +200,10 @@ def fetch_image_bytes(source: str) -> bytes:
 # ---------------------------------------------------------------------------
 # Protocol parser
 # ---------------------------------------------------------------------------
-def parse_protocol(text: str):
+def parse_block(lines: list) -> tuple:
+    """Parse one champion block (list of stripped non-empty lines).
+    Returns (champion_name, custom_items, rows).
     """
-    Returns:
-        champion_name : str
-        custom_items  : dict[str, str]  name → file/url override
-        rows          : list of {label, items: [{name, op_before}]}
-    """
-    lines = [l.rstrip() for l in text.strip().splitlines()]
     champion_name = None
     custom_items: dict = {}
     rows = []
@@ -159,37 +214,31 @@ def parse_protocol(text: str):
         if not stripped or stripped.startswith("#"):
             continue
 
-        # Section header
         if stripped.lower() == "[custom]":
             in_custom_block = True
             continue
 
-        # Champion name
         if stripped.lower().startswith("champion name:"):
             champion_name = stripped.split(":", 1)[1].strip()
             in_custom_block = False
             continue
 
-        # Inside custom block: "Item Name: path_or_url"
         if in_custom_block:
             if ":" in stripped:
                 item_name, source = stripped.split(":", 1)
                 custom_items[item_name.strip()] = source.strip()
             continue
 
-        # Row definition: "LABEL: items..."
         if ":" in stripped:
-            in_custom_block = False  # any row ends the custom block
+            in_custom_block = False
             label, rest = stripped.split(":", 1)
             label = label.strip()
             rest = rest.strip()
-
-            # Tokenise on > and = preserving the operator
             tokens = re.split(r'\s*(>|=)\s*', rest)
             items = []
             op = None
             for tok in tokens:
-                tok = tok.strip().strip('"')  # strip surrounding quotes too
+                tok = tok.strip().strip('"')
                 if not tok:
                     continue
                 if tok in (">", "="):
@@ -201,10 +250,40 @@ def parse_protocol(text: str):
                 rows.append({"label": label, "items": items})
 
     if not champion_name:
-        raise ValueError("Protocol must contain a 'Champion Name: ...' line.")
+        raise ValueError("Block missing 'Champion Name:' line.")
     if not rows:
-        raise ValueError("Protocol must contain at least one item row.")
+        raise ValueError(f"Block for {champion_name!r} has no item rows.")
     return champion_name, custom_items, rows
+
+
+def parse_protocol(text: str) -> list:
+    """
+    Parse a protocol file containing one or more champion blocks separated by
+    '---' or simply by a new 'Champion Name:' line.
+
+    Returns a list of (champion_name, custom_items, rows) tuples.
+    """
+    # Split on explicit '---' separators first
+    raw_blocks = re.split(r'^\s*---\s*$', text, flags=re.MULTILINE)
+
+    builds = []
+    for raw in raw_blocks:
+        raw = raw.strip()
+        if not raw:
+            continue
+        # A raw block may itself contain multiple champions (each starting with
+        # 'Champion Name:'). Split on those lines so both formats work.
+        sub_blocks = re.split(r'(?=^\s*Champion Name\s*:)', raw,
+                              flags=re.MULTILINE | re.IGNORECASE)
+        for sub in sub_blocks:
+            sub = sub.strip()
+            if not sub:
+                continue
+            builds.append(parse_block(sub.splitlines()))
+
+    if not builds:
+        raise ValueError("No champion blocks found in protocol file.")
+    return builds
 
 # ---------------------------------------------------------------------------
 # Layout constants  (pixel-perfect from slide 11)
@@ -411,19 +490,22 @@ def main():
 
     text = sys.stdin.read() if args.input == "-" else open(args.input).read()
 
-    champion_name, custom_items, rows = parse_protocol(text)
-    print(f"\nBuilding slide: {champion_name}")
-    print(f"  Rows: {[r['label'] for r in rows]}")
-    if custom_items:
-        print(f"  Custom item overrides: {list(custom_items.keys())}")
-    print()
+    builds = parse_protocol(text)
+    print(f"\n{len(builds)} champion build(s) found.\n")
 
     prs = Presentation(args.pptx)
-    build_slide(prs, champion_name, custom_items, rows, insert_at=args.slide)
+
+    for i, (champion_name, custom_items, rows) in enumerate(builds, 1):
+        print(f"[{i}/{len(builds)}] {champion_name}  —  rows: {[r['label'] for r in rows]}")
+        if custom_items:
+            print(f"  Custom overrides: {list(custom_items.keys())}")
+        build_slide(prs, champion_name, custom_items, rows,
+                    insert_at=args.slide + i - 1 if args.slide else None)
+        print()
 
     out = args.output or args.pptx
     prs.save(out)
-    print(f"\nSaved → {out}  ({len(prs.slides)} slides total)")
+    print(f"Saved → {out}  ({len(prs.slides)} slides total)")
 
 if __name__ == "__main__":
     main()

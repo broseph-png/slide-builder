@@ -1,5 +1,130 @@
+Champion Name: Nami
+
+Mana: Shojin = Nashor
+AMP: Deathcap = JG
+Mana: Shojin = Nashor
+
+---
+
+Champion Name: Ornn
+
+Health: Warmogs
+Resist: Gargoyle
+EHP: Warmogs = Spirit = Steadfast
+
+---
+
+Champion Name: Asol
+
+Emblem: Dark Star Emblem
+JG: JG
+AMP: Striker > GS
+
+---
+
+Champion Name: Bard
+
+AP: Rabadon
+JG: JG
+AMP: Striker > GS = Rabadon 
+
+---
+
+Champion Name: Blitzcrank
+
+Mana: Shojin = Adaptive
+Util: Void Staff
+Util: Morello
+
+---
+
+Champion Name: Master Yi
+
+EoN: EoN
+AMP: GS = Striker
+Defensive: Titan's = QSS = Brawler Emblem
+
+---
+
+Champion Name: Mighty Mech
+
+Gargoyle: Gargoyle
+Gargoyle: Gargoyle
+EHP: Steadfast = Anima
+
+---
+
 Champion Name: Kindred
 
-AD: Kraken Slayer > Deathblade
-AS: Guinsoo's Rageblade
-AMP/Util: Giant Slayer = Last Whisper = Red Buff
+AS: Red Buff
+AD: Kraken = DB
+AMP: Striker = GS
+
+---
+
+Champion Name: LeBlanc
+
+AP: Deathcap > Arcangel
+AS: Guinsoo
+AMP: GS > JG
+
+---
+
+Champion Name: Lulu
+
+Mana: Nashor > Shojin
+Mana: Nashor > Shojin
+DMG: JG > Rabadon
+
+---
+
+Champion Name: Jax
+
+Resist: Gargoyle
+EHP: Vow > Steadfast > Warmogs
+Resist: Bramble = DClaw
+
+---
+
+Champion Name: Samira
+
+Shojin: Shojin
+AD: IE = DB
+AMP: Striker = Last Whisper
+
+
+---
+
+Champion Name: Akali
+
+Gunblade: Gunblade
+Striker: Striker
+AD: Deathblade > IE > Striker
+
+
+
+---
+
+Champion Name: Morgana
+
+Gargoyle: Gargoyle
+Warmogs: Warmogs
+EHP: Gargoyle
+
+
+
+---
+
+Champion Name: Lissandra
+
+Mana: Blue = Nashor
+DMG: Rabadon = JG
+AMP: GS = Striker
+
+---
+
+Champion Name: Chogath
+
+Vow: Vow
+Resist: DClaw > Bramble
+EHP: Spirit Visage = Steadfast Heart
